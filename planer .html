@@ -1,0 +1,528 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#667eea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسیر ترید">
+<title>🚀 مسیر ترید</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg1: #0f2027; --bg2: #203a43; --bg3: #2c5364;
+    --card: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.15);
+    --accent: #667eea;
+    --accent2: #764ba2;
+    --green: #2ecc71;
+    --red: #e74c3c;
+  }
+
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #ecf0f1;
+    line-height: 1.8;
+    padding: 15px 12px 100px;
+  }
+
+  /* ===== هدر ===== */
+  .hero {
+    text-align: center;
+    padding: 22px 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 60%);
+    animation: pulse 5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.2);opacity:.8} }
+  .hero h1 { font-size: 20px; position: relative; z-index: 1; }
+  .hero p { font-size: 12px; opacity: .95; margin-top: 4px; position: relative; z-index: 1; }
+
+  /* ===== دکمه‌ها ===== */
+  .toolbar {
+    display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1; min-width: 100px;
+    padding: 11px 14px;
+    border: none; border-radius: 12px;
+    font-family: inherit; font-size: 13px; font-weight: bold;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 15px rgba(102,126,234,.4); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: #ecf0f1; border: 1px solid var(--border); }
+  .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+  .btn-small { padding: 6px 10px; font-size: 12px; flex: 0; min-width: auto; border-radius: 9px; }
+
+  /* ===== کارت هفته ===== */
+  .week-card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn .4s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .week-card::before {
+    content: ""; position: absolute; top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: var(--accent);
+  }
+
+  .week-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .week-badge {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  .week-info { flex: 1; }
+  .week-title { font-size: 15px; font-weight: bold; word-break: break-word; }
+  .week-subtitle { font-size: 11px; opacity: .7; word-break: break-word; }
+  .week-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(255,255,255,.08); border: 1px solid var(--border);
+    color: #ecf0f1; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .icon-btn:active { background: rgba(255,255,255,.2); }
+
+  /* ===== جلسات ===== */
+  .session {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.1);
+    font-size: 13px;
+  }
+  .session:last-child { border-bottom: none; }
+  .check {
+    width: 22px; height: 22px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-radius: 6px; flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: transparent;
+    transition: all .25s; margin-top: 2px;
+  }
+  .check.done {
+    background: linear-gradient(135deg, var(--green), #27ae60);
+    border-color: var(--green); color: #fff;
+    transform: scale(1.08);
+  }
+  .session-body { flex: 1; min-width: 0; }
+  .session-label { font-size: 10px; opacity: .55; display: block; }
+  .session-text { word-break: break-word; }
+  .session-text.strike { text-decoration: line-through; opacity: .5; }
+  .session-actions { display: flex; gap: 3px; flex-shrink: 0; }
+  .mini-btn {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: transparent; border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.7); font-size: 11px; cursor: pointer;
+  }
+  .mini-btn:active { background: rgba(255,255,255,.15); }
+
+  /* ===== منابع ===== */
+  .resources {
+    background: rgba(102,126,234,.1);
+    border: 1px solid rgba(102,126,234,.25);
+    border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 12px;
+  }
+  .resources-title { font-size: 11px; font-weight: bold; color: #a29bfe; margin-bottom: 6px; }
+  .resource-item { display: flex; gap: 6px; padding: 3px 0; opacity: .9; word-break: break-word; }
+  .resource-item .bullet { color: #a29bfe; flex-shrink: 0; }
+  .resource-item a { color: #a29bfe; text-decoration: none; border-bottom: 1px dotted rgba(162,155,254,.5); }
+
+  /* ===== پیشرفت ===== */
+  .progress-card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
+    margin: 18px 0; text-align: center;
+    position: sticky; bottom: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.3);
+  }
+  .progress-card .title { font-size: 13px; margin-bottom: 10px; opacity: .9; }
+  .progress-bar {
+    width: 100%; height: 12px;
+    background: rgba(255,255,255,.1);
+    border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px; transition: width .5s ease;
+    box-shadow: 0 0 12px rgba(102,126,234,.6);
+  }
+  .progress-text { font-size: 11px; margin-top: 6px; opacity: .7; }
+
+  /* ===== خالی ===== */
+  .empty {
+    text-align: center; padding: 40px 20px; opacity: .6; font-size: 13px;
+  }
+
+  /* ===== مودال ===== */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: linear-gradient(135deg, #1a2a33, #2c3e50);
+    border-radius: 22px 22px 0 0;
+    width: 100%; max-width: 600px;
+    max-height: 90vh; overflow-y: auto;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    animation: slideUp .3s ease;
+    border: 1px solid var(--border); border-bottom: none;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal h2 { font-size: 16px; margin-bottom: 15px; color: #fff; }
+  .modal label { font-size: 12px; opacity: .75; display: block; margin: 10px 0 5px; }
+  .modal input, .modal textarea {
+    width: 100%; padding: 11px 13px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #fff; font-family: inherit; font-size: 13px;
+    resize: vertical;
+  }
+  .modal input:focus, .modal textarea:focus {
+    outline: none; border-color: var(--accent);
+    background: rgba(255,255,255,.12);
+  }
+  .modal textarea { min-height: 130px; line-height: 1.9; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .modal-actions .btn { flex: 1; }
+  .hint { font-size: 11px; opacity: .6; margin-top: 6px; line-height: 1.7; }
+  .hint code { background: rgba(255,255,255,.1); padding: 1px 5px; border-radius: 4px; font-size: 10px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🚀 مسیر من به سوی ترید</h1>
+  <p>برنامه شخصی من -- قدم‌به‌قدم، بدون ریسک</p>
+</div>
+
+<div class="toolbar">
+  <button class="btn btn-primary" onclick="openEditor()">➕ افزودن هفته</button>
+  <button class="btn btn-ghost" onclick="openImport()">📥 واردکردن برنامه</button>
+  <button class="btn btn-ghost" onclick="exportPlan()">📤 خروجی</button>
+</div>
+
+<div id="planContainer"></div>
+
+<div class="progress-card">
+  <div class="title">📈 پیشرفت کلی</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">۰ از ۰ جلسه</div>
+</div>
+
+<!-- مودال ویرایش هفته -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2 id="modalTitle">افزودن هفته جدید</h2>
+
+    <label>عنوان هفته</label>
+    <input id="fTitle" placeholder="مثلاً: هفته ۱ -- کریپتو چیست؟">
+
+    <label>زیرعنوان (اختیاری)</label>
+    <input id="fSubtitle" placeholder="مثلاً: آشنایی با دنیای ارز دیجیتال">
+
+    <label>آیکون (ایموجی)</label>
+    <input id="fIcon" placeholder="🌱" maxlength="4">
+
+    <label>جلسات (هر خط = یک جلسه)</label>
+    <textarea id="fSessions" placeholder="جلسه ۱ | یک ویدیو ببین
+جلسه ۲ | بلاک‌چین را توضیح بده
+جلسه ۳ | سه سؤال را جواب بده"></textarea>
+    <div class="hint">با <code>|</code> بین برچسب و متن جدا کن. هر خط یک جلسه است.</div>
+
+    <label>منابع (هر خط = یک منبع)</label>
+    <textarea id="fResources" placeholder="یوتیوب: کریپتو چیست به زبان ساده
+https://academy.binance.com/fa | آکادمی بایننس"></textarea>
+    <div class="hint">اگر لینک داشتی: <code>لینک | متن</code> -- وگرنه فقط متن بنویس.</div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn btn-primary" onclick="saveWeek()">💾 ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال واردکردن برنامه -->
+<div class="modal-bg" id="importBg" onclick="if(event.target===this)closeImport()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>📥 واردکردن برنامه</h2>
+
+    <label>برنامه را به این شکل وارد کن:</label>
+    <textarea id="importText" style="min-height: 220px;" placeholder="=== هفته ۱ | کریپتو چیست؟ | 🌱
+جلسه ۱ | یک ویدیو ببین
+جلسه ۲ | بلاک‌چین را توضیح بده
+--- منابع
+یوتیوب: کریپتو چیست
+https://academy.binance.com/fa | آکادمی بایننس
+
+=== هفته ۲ | صرافی و USDT | 🏦
+جلسه ۱ | ویدیو صرافی
+جلسه ۲ | CEX و DEX
+--- منابع
+https://academy.binance.com/fa | آکادمی بایننس"></textarea>
+    <div class="hint">
+      <b>قانون‌ها:</b><br>
+      • هر هفته با <code>===</code> شروع شود: <code>=== عنوان | زیرعنوان | آیکون</code><br>
+      • جلسات: هر خط <code>برچسب | متن</code><br>
+      • منابع با <code>--- منابع</code> شروع می‌شود.<br>
+      • برای پاک کردن همه چیز: <code>=== پاک کردن همه</code>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeImport()">انصراف</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑️ پاک کردن همه</button>
+      <button class="btn btn-primary" onclick="importPlan()">📥 وارد کن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ داده‌ها ============ */
+const STORAGE_KEY = 'trading_plan_v1';
+let plan = [];
+
+/* ============ ابزار ============ */
+const toPersian = n => n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function loadPlan() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    plan = raw ? JSON.parse(raw) : [];
+  } catch { plan = []; }
+  if (!plan.length) plan = defaultPlan();
+  render();
+}
+
+function savePlan() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+}
+
+function defaultPlan() {
+  return [{
+    id: uid(), title: 'هفته ۱ -- کریپتو چیست؟', subtitle: 'آشنایی با دنیای ارز دیجیتال', icon: '🌱',
+    sessions: [
+      { id: uid(), label: 'جلسه ۱', text: 'یک ویدیو «کریپتو چیست» ببین', done: false },
+      { id: uid(), label: 'جلسه ۲', text: 'مفهوم «بلاک‌چین» را توضیح بده', done: false },
+      { id: uid(), label: 'جلسه ۳', text: 'سه سؤال: تفاوت بیت‌کوین و آلت‌کوین؟ / چه کسی صادر می‌کند؟ / حس اولت چه بود؟', done: false }
+    ],
+    resources: [
+      { text: 'یوتیوب: کریپتو چیست به زبان ساده' },
+      { text: 'آکادمی Binance (فارسی)', url: 'https://academy.binance.com/fa' },
+      { text: 'Investopedia -- Cryptocurrency', url: 'https://www.investopedia.com/cryptocurrency-4427699' }
+    ]
+  }];
+}
+
+/* ============ رندر ============ */
+function render() {
+  const c = document.getElementById('planContainer');
+
+  if (!plan.length) {
+    c.innerHTML = '<div class="empty">📭 هنوز برنامه‌ای نداری.<br>روی «➕ افزودن هفته» بزن یا «📥 واردکردن برنامه» رو امتحان کن.</div>';
+    updateProgress();
+    return;
+  }
+
+  c.innerHTML = plan.map((w, wi) => {
+    const total = w.sessions.length;
+    const done = w.sessions.filter(s => s.done).length;
+    return `
+      <div class="week-card">
+        <div class="week-head">
+          <div class="week-badge">${w.icon || '📌'}</div>
+          <div class="week-info">
+            <div class="week-title">${escapeHtml(w.title)}</div>
+            ${w.subtitle ? `<div class="week-subtitle">${escapeHtml(w.subtitle)}</div>` : ''}
+            <div class="week-subtitle" style="margin-top:4px;opacity:.55">${toPersian(done)} از ${toPersian(total)} جلسه</div>
+          </div>
+          <div class="week-actions">
+            <button class="icon-btn" onclick="editWeek(${wi})" title="ویرایش">✏️</button>
+            <button class="icon-btn" onclick="deleteWeek(${wi})" title="حذف">🗑️</button>
+          </div>
+        </div>
+
+        ${w.sessions.map((s, si) => `
+          <div class="session">
+            <div class="check ${s.done ? 'done' : ''}" onclick="toggleSession(${wi},${si})">✓</div>
+            <div class="session-body">
+              ${s.label ? `<span class="session-label">${escapeHtml(s.label)}</span>` : ''}
+              <div class="session-text ${s.done ? 'strike' : ''}">${escapeHtml(s.text)}</div>
+            </div>
+            <div class="session-actions">
+              <button class="mini-btn" onclick="editSession(${wi},${si})" title="ویرایش">✏</button>
+              <button class="mini-btn" onclick="deleteSession(${wi},${si})" title="حذف">✕</button>
+            </div>
+          </div>
+        `).join('')}
+
+        <button class="btn btn-ghost btn-small" style="margin-top:10px;width:100%;" onclick="addSession(${wi})">➕ افزودن جلسه</button>
+
+        ${w.resources && w.resources.length ? `
+          <div class="resources">
+            <div class="resources-title">📚 منابع این هفته</div>
+            ${w.resources.map(r => `
+              <div class="resource-item">
+                <span class="bullet">•</span>
+                ${r.url ? `<a href="${escapeAttr(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.text || r.url)}</a>` : escapeHtml(r.text)}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  updateProgress();
+}
+
+function escapeHtml(s) {
+  return (s || '').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function updateProgress() {
+  const total = plan.reduce((a, w) => a + w.sessions.length, 0);
+  const done = plan.reduce((a, w) => a + w.sessions.filter(s => s.done).length, 0);
+  const pct = total ? (done / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent =
+    `${toPersian(done)} از ${toPersian(total)} جلسه` + (total ? ` (${toPersian(Math.round(pct))}٪)` : '');
+}
+
+/* ============ عملیات ============ */
+function toggleSession(wi, si) {
+  plan[wi].sessions[si].done = !plan[wi].sessions[si].done;
+  savePlan(); render();
+}
+
+function deleteWeek(wi) {
+  if (!confirm(`هفته «${plan[wi].title}» حذف شود؟`)) return;
+  plan.splice(wi, 1); savePlan(); render();
+}
+
+function deleteSession(wi, si) {
+  plan[wi].sessions.splice(si, 1); savePlan(); render();
+}
+
+function addSession(wi) {
+  const text = prompt('متن جلسه جدید:');
+  if (!text) return;
+  const label = prompt('برچسب (مثلاً «جلسه ۴» یا خالی):') || '';
+  plan[wi].sessions.push({ id: uid(), label, text, done: false });
+  savePlan(); render();
+}
+
+function editSession(wi, si) {
+  const s = plan[wi].sessions[si];
+  const text = prompt('ویرایش متن جلسه:', s.text);
+  if (text === null) return;
+  const label = prompt('ویرایش برچسب:', s.label || '');
+  if (label === null) return;
+  s.text = text; s.label = label;
+  savePlan(); render();
+}
+
+/* ============ مودال هفته ============ */
+let editingIndex = -1;
+
+function openEditor() {
+  editingIndex = -1;
+  document.getElementById('modalTitle').textContent = 'افزودن هفته جدید';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fSubtitle').value = '';
+  document.getElementById('fIcon').value = '📌';
+  document.getElementById('fSessions').value = '';
+  document.getElementById('fResources').value = '';
+  document.getElementById('modalBg').classList.add('show');
+}
+
+function editWeek(wi) {
+  editingIndex = wi;
+  const w = plan[wi];
+  document.getElementById('modalTitle').textContent = 'ویرایش هفته';
+  document.getElementById('fTitle').value = w.title;
+  document.getElementById('fSubtitle').value = w.subtitle || '';
+  document.getElementById('fIcon').value = w.icon || '📌';
+  document.getElementById('fSessions').value = w.sessions.map(s => `${s.label || ''} | ${s.text}`).join('\n');
+  document.getElementById('fResources').value = (w.resources || []).map(r => r.url ? `${r.url} | ${r.text}` : r.text).join('\n');
+  document.getElementById('modalBg').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+function saveWeek() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { alert('عنوان هفته را وارد کن'); return; }
+
+  const subtitle = document.getElementById('fSubtitle').value.trim();
+  const icon = document.getElementById('fIcon').value.trim() || '📌';
+
+  const sessions = document.getElementById('fSessions').value
+    .split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+      const parts = line.split('|');
+      if (parts.length >= 2) {
+        return { id: uid(), label: parts[0].trim(), text: parts.slice(1).join('|').trim(), done: false };
+      }
+      return { id: uid(), label: '', text: line, done: false };
+    });
+
+  const resources = document.getElementById('fResources').value
+    .split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+      const parts = line.split('|');
+      if (parts.length >= 2) {
+        const u = parts[0].trim();
+        const t = parts.slice(1).join('|').trim();
+        return u.startsWith('http') ? { url: u, text: t } : { text: line };
+      }
+      if (line.startsWith('http')) return { url: line, text: line };
+      return { text: line };
+    });
+
+  if (editingIndex === -1) {
+    plan.push({ id: uid(), title, subtitle, icon, sessions, resources });
+  } else {
+    // حفظ وضعیت done برای جلساتی که متن یکسان دارند
+    const old = plan[editingIndex].sessions;
+    sessions.forEach(s => {
+      const match = old.find(o => o.text === s.text && o.label === s.label);
+      if (match) s.done = match.done;
+    });
+    plan[editingIndex] = { ...plan[editingIndex], title, subtitle, icon,
