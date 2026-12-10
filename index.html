@@ -9,46 +9,87 @@
 <title>🚀 مسیر ترید</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  :root {
+    --primary: #667eea;
+    --secondary: #764ba2;
+    --green: #2ecc71;
+  }
+
   body {
     font-family: Tahoma, "Segoe UI", sans-serif;
     background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
     background-attachment: fixed;
     min-height: 100vh; color: #ecf0f1; line-height: 1.8;
     padding: 15px 12px 100px;
+    overflow-x: hidden;
   }
+
+  /* ===== انیمیشن هدر ===== */
   .hero {
     text-align: center; padding: 22px 15px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
     border-radius: 20px; margin-bottom: 18px;
     box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInDown 0.6s ease-out;
   }
+  .hero::before {
+    content: ""; position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+    animation: rotateGlow 8s linear infinite;
+  }
+  @keyframes rotateGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero h1, .hero p { position: relative; z-index: 1; }
   .hero h1 { font-size: 20px; }
   .hero p { font-size: 12px; opacity: .95; margin-top: 4px; }
-  .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+
+  /* ===== انیمیشن دکمه‌ها ===== */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; animation: fadeIn 0.8s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
   .btn {
     flex: 1; min-width: 100px; padding: 11px 14px;
     border: none; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: bold;
     cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: transform .2s, opacity .2s;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
-  .btn:active { transform: scale(.96); }
-  .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; box-shadow: 0 4px 15px rgba(102,126,234,.4); }
+  .btn:active { transform: scale(0.92); }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; box-shadow: 0 4px 15px rgba(102,126,234,.4); }
   .btn-ghost { background: rgba(255,255,255,.1); color: #ecf0f1; border: 1px solid rgba(255,255,255,.15); }
-  .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+  .btn-ghost:active { background: rgba(255,255,255,.2); }
+
+  /* ===== انیمیشن کارت هفته‌ها ===== */
   .week-card {
     background: rgba(255,255,255,0.07); backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.15); border-radius: 18px;
     padding: 16px; margin-bottom: 14px; position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: slideUpFade 0.5s ease-out backwards;
   }
+  .week-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+  @keyframes slideUpFade { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
   .week-card::before {
-    content: ""; position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: #667eea;
+    content: ""; position: absolute; top: 0; right: 0; width: 4px; height: 100%; 
+    background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    transition: width 0.3s ease;
   }
+  .week-card:hover::before { width: 6px; }
+
   .week-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
   .week-badge {
     width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center; font-size: 20px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
   }
+  @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
   .week-info { flex: 1; }
   .week-title { font-size: 15px; font-weight: bold; word-break: break-word; }
   .week-subtitle { font-size: 11px; opacity: .7; word-break: break-word; }
@@ -56,63 +97,109 @@
   .icon-btn {
     width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.15); color: #ecf0f1; font-size: 14px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
   }
+  .icon-btn:active { transform: scale(0.85); background: rgba(255,255,255,.2); }
+
+  /* ===== انیمیشن تیک زدن (مهم‌ترین بخش) ===== */
   .session { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,.1); font-size: 13px; }
   .session:last-child { border-bottom: none; }
+  
   .check {
     width: 22px; height: 22px; border: 2px solid rgba(255,255,255,.4); border-radius: 6px;
     flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    font-size: 12px; color: transparent; transition: all .25s; margin-top: 2px;
+    font-size: 12px; color: transparent; transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    margin-top: 2px; position: relative;
   }
-  .check.done { background: linear-gradient(135deg, #2ecc71, #27ae60); border-color: #2ecc71; color: #fff; }
-  .session-body { flex: 1; min-width: 0; }
-  .session-label { font-size: 10px; opacity: .55; display: block; }
-  .session-text { word-break: break-word; }
-  .session-text.strike { text-decoration: line-through; opacity: .5; }
+  .check:active { transform: scale(0.8); }
+  
+  .check.done { 
+    background: linear-gradient(135deg, var(--green), #27ae60); 
+    border-color: var(--green); 
+    color: #fff; 
+    animation: checkPop 0.4s ease-out; 
+  }
+  
+  @keyframes checkPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3) rotate(10deg); box-shadow: 0 0 15px var(--green); }
+    100% { transform: scale(1) rotate(0deg); box-shadow: none; }
+  }
+
+  .session-text { word-break: break-word; transition: all 0.3s ease; }
+  .session-text.strike { text-decoration: line-through; opacity: .5; color: #a0a0a0; }
+  
   .session-actions { display: flex; gap: 3px; flex-shrink: 0; }
   .mini-btn {
     width: 24px; height: 24px; border-radius: 6px; background: transparent;
     border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.7); font-size: 11px; cursor: pointer;
+    transition: all 0.2s;
   }
+  .mini-btn:active { transform: scale(0.8); background: rgba(255,255,255,.15); }
+
   .resources {
     background: rgba(102,126,234,.1); border: 1px solid rgba(102,126,234,.25);
     border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 12px;
   }
   .resources-title { font-size: 11px; font-weight: bold; color: #a29bfe; margin-bottom: 6px; }
   .resource-item { display: flex; gap: 6px; padding: 3px 0; opacity: .9; word-break: break-word; }
-  .resource-item .bullet { color: #a29bfe; flex-shrink: 0; }
-  .resource-item a { color: #a29bfe; text-decoration: none; border-bottom: 1px dotted rgba(162,155,254,.5); }
+  .resource-item .bullet { color: #a29bfe; flex-shrink: 0; transition: transform 0.2s; }
+  .resource-item:hover .bullet { transform: translateX(-3px); }
+  .resource-item a { color: #a29bfe; text-decoration: none; border-bottom: 1px dotted rgba(162,155,254,.5); transition: color 0.2s; }
+  .resource-item a:hover { color: #fff; }
+
+  /* ===== انیمیشن نوار پیشرفت ===== */
   .progress-card {
-    background: rgba(255,255,255,0.07); backdrop-filter: blur(10px);
+    background: rgba(15, 32, 39, 0.85); backdrop-filter: blur(15px);
     border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 18px;
     margin: 18px 0; text-align: center; position: sticky; bottom: 12px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.3); z-index: 10;
+    box-shadow: 0 8px 25px rgba(0,0,0,.4); z-index: 10;
+    animation: slideUpFade 0.6s ease-out;
   }
-  .progress-card .title { font-size: 13px; margin-bottom: 10px; opacity: .9; }
+  .progress-card .title { font-size: 13px; margin-bottom: 10px; opacity: .9; font-weight: bold; }
   .progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 10px; transition: width .5s ease; }
-  .progress-text { font-size: 11px; margin-top: 6px; opacity: .7; }
-  .empty { text-align: center; padding: 40px 20px; opacity: .6; font-size: 13px; }
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
-    display: none; align-items: flex-end; justify-content: center; z-index: 100;
+  .progress-fill { 
+    height: 100%; width: 0%; 
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary)); 
+    background-size: 200% 100%;
+    border-radius: 10px; 
+    transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    animation: gradientMove 3s linear infinite;
   }
-  .modal-bg.show { display: flex; }
+  @keyframes gradientMove { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .progress-text { font-size: 11px; margin-top: 6px; opacity: .7; }
+
+  .empty { text-align: center; padding: 40px 20px; opacity: .6; font-size: 13px; animation: fadeIn 1s; }
+
+  /* ===== انیمیشن باز شدن مودال‌ها ===== */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(5px);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .modal-bg.show { display: flex; opacity: 1; }
+  
   .modal {
     background: linear-gradient(135deg, #1a2a33, #2c3e50); border-radius: 22px 22px 0 0;
     width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
     padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
     border: 1px solid rgba(255,255,255,.15); border-bottom: none;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
+  .modal-bg.show .modal { transform: translateY(0); }
+
   .modal h2 { font-size: 16px; margin-bottom: 15px; color: #fff; }
   .modal label { font-size: 12px; opacity: .75; display: block; margin: 10px 0 5px; }
   .modal input, .modal textarea {
     width: 100%; padding: 11px 13px; background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.15); border-radius: 10px; color: #fff;
-    font-family: inherit; font-size: 13px; resize: vertical;
+    font-family: inherit; font-size: 13px; resize: vertical; transition: all 0.3s;
   }
-  .modal input:focus, .modal textarea:focus { outline: none; border-color: #667eea; background: rgba(255,255,255,.12); }
+  .modal input:focus, .modal textarea:focus { 
+    outline: none; border-color: var(--primary); 
+    background: rgba(255,255,255,.12); 
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+  }
   .modal textarea { min-height: 130px; line-height: 1.9; }
   .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
   .modal-actions .btn { flex: 1; }
@@ -212,11 +299,14 @@ function render() {
     updateProgress();
     return;
   }
+  
   c.innerHTML = plan.map((w, wi) => {
     const total = w.sessions.length;
     const done = w.sessions.filter(s => s.done).length;
+    // اضافه کردن تاخیر انیمیشن برای هر کارت
+    const delay = wi * 0.1; 
     return `
-      <div class="week-card">
+      <div class="week-card" style="animation-delay: ${delay}s;">
         <div class="week-head">
           <div class="week-badge">${w.icon || '📌'}</div>
           <div class="week-info">
@@ -361,72 +451,3 @@ function saveWeek() {
     plan[editingIndex] = { ...plan[editingIndex], title, subtitle, icon, sessions, resources };
   }
   savePlan(); closeModal(); render();
-}
-
-function openImport() {
-  document.getElementById('importText').value = '';
-  document.getElementById('importBg').classList.add('show');
-}
-function closeImport() { document.getElementById('importBg').classList.remove('show'); }
-
-function importPlan() {
-  const text = document.getElementById('importText').value;
-  if (!text.trim()) { alert('متنی وارد نکردی'); return; }
-  const weeks = [];
-  const chunks = text.split(/^===/m).map(c => c.trim()).filter(Boolean);
-  if (!chunks.length) { alert('قالب را رعایت نکردی. هر هفته باید با === شروع شود.'); return; }
-  chunks.forEach(chunk => {
-    const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
-    if (!lines.length) return;
-    const headParts = lines[0].split('|').map(p => p.trim());
-    const title = headParts[0] || 'بدون عنوان';
-    const subtitle = headParts[1] || '';
-    const icon = headParts[2] || '📌';
-    const sessions = [];
-    const resources = [];
-    let inResources = false;
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
-      if (/^---\s*منابع/.test(line)) { inResources = true; continue; }
-      if (inResources) {
-        const parts = line.split('|');
-        if (parts.length >= 2) {
-          const u = parts[0].trim();
-          const t = parts.slice(1).join('|').trim();
-          if (u.startsWith('http')) resources.push({ url: u, text: t });
-          else resources.push({ text: line });
-        } else if (line.startsWith('http')) resources.push({ url: line, text: line });
-        else resources.push({ text: line });
-      } else {
-        const parts = line.split('|');
-        if (parts.length >= 2) sessions.push({ id: uid(), label: parts[0].trim(), text: parts.slice(1).join('|').trim(), done: false });
-        else sessions.push({ id: uid(), label: '', text: line, done: false });
-      }
-    }
-    weeks.push({ id: uid(), title, subtitle, icon, sessions, resources });
-  });
-  if (!weeks.length) { alert('هیچ هفته‌ای پیدا نشد.'); return; }
-  if (plan.length && !confirm('برنامه قبلی جایگزین شود؟')) plan = plan.concat(weeks);
-  else plan = weeks;
-  savePlan(); closeImport(); render();
-}
-
-function exportPlan() {
-  const lines = [];
-  plan.forEach(w => {
-    lines.push(`=== ${w.title} | ${w.subtitle || ''} | ${w.icon || '📌'}`);
-    w.sessions.forEach(s => lines.push(s.label ? `${s.label} | ${s.text}` : s.text));
-    if (w.resources && w.resources.length) {
-      lines.push('--- منابع');
-      w.resources.forEach(r => lines.push(r.url ? `${r.url} | ${r.text}` : r.text));
-    }
-    lines.push('');
-  });
-  const text = lines.join('\n');
-  navigator.clipboard.writeText(text).then(() => alert('✅ برنامه کپی شد!')).catch(() => prompt('کپی کن:', text));
-}
-
-window.onload = loadPlan;
-</script>
-</body>
-</html>
