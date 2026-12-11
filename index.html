@@ -14,32 +14,37 @@
     font-family: Tahoma, "Segoe UI", sans-serif;
     background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
     background-attachment: fixed; min-height: 100vh; color: #ecf0f1; line-height: 1.8;
-    padding: 15px 12px 100px; overflow-x: hidden;
+    padding: 0 0 40px 0; overflow-x: hidden; /* اصلاح باگ اسکرول */
   }
+  
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideUpFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
   @keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); box-shadow: 0 0 15px var(--green); } 100% { transform: scale(1); } }
+  @keyframes gradientMove { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
-  /* کانتینر اصلی برنامه */
-  #appContainer { max-width: 600px; margin: 0 auto; }
-
-  /* کارت پیشرفت کلی (مشترک در همه صفحات) */
-  .global-progress-card {
-    background: rgba(15, 32, 39, 0.85); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 18px; padding: 15px 18px; margin-bottom: 20px; text-align: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  /* ===== نوار پیشرفت کلی (چسبیده به بالای صفحه) ===== */
+  .global-top-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(15, 32, 39, 0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 10px 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
   }
-  .global-progress-card .title { font-size: 13px; margin-bottom: 10px; opacity: .9; font-weight: bold; }
-  .global-progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; }
-  .global-progress-fill {
+  .global-top-bar-inner {
+    max-width: 600px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+  }
+  .global-top-bar .label { font-size: 11px; font-weight: bold; opacity: 0.8; white-space: nowrap; }
+  .global-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .global-bar-fill {
     height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
     background-size: 200% 100%; border-radius: 10px; transition: width 0.8s ease; animation: gradientMove 3s linear infinite;
   }
-  @keyframes gradientMove { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-  .global-progress-text { font-size: 11px; margin-top: 6px; opacity: .7; }
+  .global-top-bar .percent { font-size: 11px; font-weight: bold; color: var(--primary); white-space: nowrap; min-width: 35px; text-align: left; }
 
-  /* صفحه اصلی (منو) */
+  /* ===== کانتینر اصلی ===== */
+  #appContainer { max-width: 600px; margin: 0 auto; padding: 15px 12px; }
+
+  /* ===== صفحه اصلی (منو) ===== */
   #homeView { animation: fadeIn 0.5s ease-out; display: none; }
   .hero {
     text-align: center; padding: 22px 15px; background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -73,16 +78,28 @@
     transition: all 0.3s; font-size: 14px; font-weight: bold; color: #a29bfe;
   }
 
-  /* صفحه داخلی برنامه */
+  /* ===== صفحه داخلی برنامه ===== */
   #detailView { display: none; animation: slideUpFade 0.3s ease-out; }
-  .header-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 10px; }
   .btn-back {
     background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff;
-    padding: 10px 15px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 14px;
+    padding: 8px 12px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 13px;
     display: flex; align-items: center; gap: 5px; transition: all 0.2s;
   }
   .btn-back:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
-  .detail-title { font-size: 18px; font-weight: bold; flex: 1; text-align: center; margin-left: -70px; }
+  .detail-title { font-size: 18px; font-weight: bold; flex: 1; text-align: center; margin-left: -60px; }
+
+  /* پیشرفت این بخش (داخل صفحه جزئیات) */
+  .section-progress-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 12px 15px; margin-bottom: 18px;
+  }
+  .section-progress-card .title { font-size: 12px; margin-bottom: 8px; opacity: .8; font-weight: bold; }
+  .section-bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; }
+  .section-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #27ae60);
+    border-radius: 10px; transition: width 0.6s ease;
+  }
 
   .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
   .btn {
@@ -109,7 +126,7 @@
     width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     font-size: 20px; background: linear-gradient(135deg, var(--primary), var(--secondary));
   }
-  .week-info { flex: 1; }
+  .week-info { flex: 1; min-width: 0; }
   .week-title { font-size: 15px; font-weight: bold; word-break: break-word; }
   .week-subtitle { font-size: 11px; opacity: .7; word-break: break-word; }
   .week-actions { display: flex; gap: 4px; flex-shrink: 0; }
@@ -162,14 +179,18 @@
 </style>
 </head><body>
 
-<div id="appContainer">
-
-  <!-- پیشرفت کلی (این کارت حالا بالای همه صفحات دیده میشه) -->
-  <div class="global-progress-card">
-    <div class="title">🎯 پیشرفت کلی همه برنامه‌ها</div>
-    <div class="global-progress-bar"><div class="global-progress-fill" id="globalProgressFill"></div></div>
-    <div class="global-progress-text" id="globalProgressText">۰ از ۰ جلسه</div>
+<!-- نوار پیشرفت کلی (همیشه بالای صفحه چسبیده است) -->
+<div class="global-top-bar">
+  <div class="global-top-bar-inner">
+    <div class="label">🎯 کل:</div>
+    <div class="global-bar-bg">
+      <div class="global-bar-fill" id="globalProgressFill"></div>
+    </div>
+    <div class="percent" id="globalProgressPercent">۰٪</div>
   </div>
+</div>
+
+<div id="appContainer">
 
   <!-- صفحه اصلی (منو) -->
   <div id="homeView">
@@ -185,7 +206,15 @@
     <div class="header-bar">
       <button class="btn-back" onclick="goHome()">← بازگشت</button>
       <div class="detail-title" id="detailTitle">ترید</div>
+      <div style="width: 60px;"></div> <!-- برای تراز ماندن عنوان -->
     </div>
+    
+    <!-- نوار پیشرفت اختصاصی این بخش -->
+    <div class="section-progress-card">
+      <div class="title">📈 پیشرفت این بخش</div>
+      <div class="section-bar-bg"><div class="section-bar-fill" id="sectionProgressFill"></div></div>
+    </div>
+
     <div class="toolbar">
       <button class="btn btn-primary" onclick="openEditor()">➕ افزودن هفته</button>
       <button class="btn btn-ghost" onclick="openImport()">📥 واردکردن</button>
@@ -271,7 +300,7 @@ function loadData() {
 
 function saveData() { 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(allProjects)); 
-  updateGlobalProgress(); // هر تغییری باعث آپدیت پیشرفت کلی میشه
+  updateGlobalProgress();
 }
 
 function showHome() {
@@ -280,6 +309,7 @@ function showHome() {
   renderProjects();
 }
 
+// محاسبه پیشرفت کل
 function updateGlobalProgress() {
   let total = 0, done = 0;
   allProjects.forEach(p => {
@@ -292,7 +322,17 @@ function updateGlobalProgress() {
   });
   const pct = total ? (done / total) * 100 : 0;
   document.getElementById('globalProgressFill').style.width = pct + '%';
-  document.getElementById('globalProgressText').textContent = `${toPersian(done)} از ${toPersian(total)} جلسه` + (total ? ` (${toPersian(Math.round(pct))}٪)` : '');
+  document.getElementById('globalProgressPercent').textContent = `${toPersian(Math.round(pct))}٪`;
+}
+
+// محاسبه پیشرفت بخش فعلی
+function updateSectionProgress() {
+  const p = allProjects[currentProjectIndex];
+  if (!p || !p.weeks) return;
+  const total = p.weeks.reduce((a, w) => a + w.sessions.length, 0);
+  const done = p.weeks.reduce((a, w) => a + w.sessions.filter(s => s.done).length, 0);
+  const pct = total ? (done / total) * 100 : 0;
+  document.getElementById('sectionProgressFill').style.width = pct + '%';
 }
 
 function renderProjects() {
@@ -351,6 +391,7 @@ function renderPlan() {
   
   if (!plan.length) {
     c.innerHTML = '<div class="empty">📭 هنوز برنامه‌ای در این بخش نداری.<br>روی «➕ افزودن هفته» بزن یا «📥 واردکردن» رو امتحان کن.</div>';
+    updateSectionProgress(); 
     return;
   }
   
@@ -400,6 +441,7 @@ function renderPlan() {
       </div>
     `;
   }).join('');
+  updateSectionProgress(); 
 }
 
 function openProjectModal() {
