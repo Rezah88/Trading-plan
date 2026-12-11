@@ -29,6 +29,21 @@
   .hero h1 { font-size: 22px; }
   .hero p { font-size: 12px; opacity: .9; margin-top: 4px; }
 
+  /* کارت پیشرفت کلی */
+  .total-progress-card {
+    background: rgba(255,255,255,0.07); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 18px; padding: 15px 18px; margin-bottom: 20px; text-align: center;
+    animation: slideUpFade 0.4s ease-out;
+  }
+  .total-progress-card .title { font-size: 13px; margin-bottom: 10px; opacity: .9; font-weight: bold; }
+  .total-progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; }
+  .total-progress-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
+    background-size: 200% 100%; border-radius: 10px; transition: width 0.8s ease; animation: gradientMove 3s linear infinite;
+  }
+  @keyframes gradientMove { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .total-progress-text { font-size: 11px; margin-top: 6px; opacity: .7; }
+
   .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .project-card {
     background: rgba(255,255,255,0.07); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15);
@@ -159,6 +174,14 @@
     <h1>🚀 برنامه‌های من</h1>
     <p>هر هدف، یه مسیر جدا</p>
   </div>
+  
+  <!-- پیشرفت کلی اینجا قرار گرفت -->
+  <div class="total-progress-card">
+    <div class="title">🎯 پیشرفت کلی همه برنامه‌ها</div>
+    <div class="total-progress-bar"><div class="total-progress-fill" id="globalProgressFill"></div></div>
+    <div class="total-progress-text" id="globalProgressText">۰ از ۰ جلسه</div>
+  </div>
+
   <div class="projects-grid" id="projectsGrid"></div>
 </div>
 
@@ -258,6 +281,23 @@ function showHome() {
   document.getElementById('homeView').style.display = 'block';
   document.getElementById('detailView').style.display = 'none';
   renderProjects();
+  updateGlobalProgress(); // آپدیت نوار پیشرفت کلی
+}
+
+// محاسبه پیشرفت کلی
+function updateGlobalProgress() {
+  let total = 0, done = 0;
+  allProjects.forEach(p => {
+    if (p.weeks) {
+      p.weeks.forEach(w => {
+        total += w.sessions.length;
+        done += w.sessions.filter(s => s.done).length;
+      });
+    }
+  });
+  const pct = total ? (done / total) * 100 : 0;
+  document.getElementById('globalProgressFill').style.width = pct + '%';
+  document.getElementById('globalProgressText').textContent = `${toPersian(done)} از ${toPersian(total)} جلسه` + (total ? ` (${toPersian(Math.round(pct))}٪)` : '');
 }
 
 function renderProjects() {
@@ -292,7 +332,7 @@ function deleteProject(e, i) {
   if (!confirm(`برنامه «${allProjects[i].title}» با تمام هفته‌ها پاک شود؟`)) return;
   allProjects.splice(i, 1);
   saveData();
-  renderProjects();
+  showHome(); // برای آپدیت پیشرفت کلی
 }
 
 function openProject(index) {
@@ -392,7 +432,7 @@ function saveProject() {
   allProjects.push({ id: uid(), title, icon, weeks: [] });
   saveData();
   closeProjectModal();
-  renderProjects();
+  showHome();
 }
 
 function toggleSession(wi, si) {
