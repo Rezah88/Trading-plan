@@ -9,12 +9,12 @@
 <title>🚀 برنامه‌های من</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  :root { --primary: #667eea; --secondary: #764ba2; --green: #2ecc71; }
+  :root { --primary: #667eea; --secondary: #764ba2; --green: #2ecc71; --red: #e74c3c; }
   body {
     font-family: Tahoma, "Segoe UI", sans-serif;
     background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
     background-attachment: fixed; min-height: 100vh; color: #ecf0f1; line-height: 1.8;
-    padding: 0 0 40px 0; overflow-x: hidden; /* اصلاح باگ اسکرول */
+    padding: 0 0 40px 0; overflow-x: hidden;
   }
   
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -22,17 +22,24 @@
   @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
   @keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); box-shadow: 0 0 15px var(--green); } 100% { transform: scale(1); } }
   @keyframes gradientMove { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  
+  /* انیمیشن ورود پیام‌های یادآور */
+  @keyframes toastSlide { 
+    0% { opacity: 0; transform: translateY(-50px) scale(0.9); } 
+    10% { opacity: 1; transform: translateY(0) scale(1); } 
+    90% { opacity: 1; transform: translateY(0) scale(1); } 
+    100% { opacity: 0; transform: translateY(-20px) scale(0.9); } 
+  }
 
-  /* ===== نوار پیشرفت کلی (چسبیده به بالای صفحه) ===== */
+  /* ===== نوار بالای صفحه ===== */
   .global-top-bar {
     position: sticky; top: 0; z-index: 50;
     background: rgba(15, 32, 39, 0.95); backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255,255,255,0.1);
     padding: 10px 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .global-top-bar-inner {
-    max-width: 600px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
-  }
+  .global-top-bar-inner { display: flex; align-items: center; gap: 10px; max-width: 600px; margin: 0 auto; width: 100%; }
   .global-top-bar .label { font-size: 11px; font-weight: bold; opacity: 0.8; white-space: nowrap; }
   .global-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
   .global-bar-fill {
@@ -40,19 +47,43 @@
     background-size: 200% 100%; border-radius: 10px; transition: width 0.8s ease; animation: gradientMove 3s linear infinite;
   }
   .global-top-bar .percent { font-size: 11px; font-weight: bold; color: var(--primary); white-space: nowrap; min-width: 35px; text-align: left; }
+  
+  .top-tools { display: flex; gap: 8px; justify-content: center; max-width: 600px; margin: 0 auto; width: 100%; }
+  .btn-tool {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff;
+    padding: 5px 12px; border-radius: 8px; font-size: 12px; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ===== پیام شناور (Toast) ===== */
+  #toastNotification {
+    position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #2c3e50, #1a252f); border: 2px solid var(--primary);
+    padding: 15px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    z-index: 10000; width: 90%; max-width: 400px; text-align: center;
+    font-size: 13px; font-weight: bold; color: #fff; display: none;
+    animation: toastSlide 8s forwards ease-in-out;
+  }
+  #toastNotification .title { color: var(--primary); font-size: 15px; margin-bottom: 5px; }
+
+  /* ===== تایمر شناور ===== */
+  #floatingTimer {
+    display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 32, 39, 0.95); border: 2px solid var(--primary);
+    padding: 10px 20px; border-radius: 30px; box-shadow: 0 5px 20px rgba(102,126,234,0.5);
+    z-index: 1000; align-items: center; gap: 10px; animation: slideUpFade 0.3s ease;
+  }
+  #floatingTimer.active { display: flex; }
+  #floatingTimer .time { font-size: 20px; font-weight: bold; font-variant-numeric: tabular-nums; }
+  #floatingTimer .stop-btn { background: var(--red); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; }
 
   /* ===== کانتینر اصلی ===== */
   #appContainer { max-width: 600px; margin: 0 auto; padding: 15px 12px; }
 
-  /* ===== صفحه اصلی (منو) ===== */
   #homeView { animation: fadeIn 0.5s ease-out; display: none; }
-  .hero {
-    text-align: center; padding: 22px 15px; background: linear-gradient(135deg, var(--primary), var(--secondary));
-    border-radius: 20px; margin-bottom: 18px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-  }
+  .hero { text-align: center; padding: 22px 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; margin-bottom: 18px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
   .hero h1 { font-size: 22px; }
   .hero p { font-size: 12px; opacity: .9; margin-top: 4px; }
-
   .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .project-card {
     background: rgba(255,255,255,0.07); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15);
@@ -63,7 +94,6 @@
   .project-icon { font-size: 40px; margin-bottom: 10px; }
   .project-title { font-size: 15px; font-weight: bold; }
   .project-progress { font-size: 11px; opacity: 0.6; margin-top: 5px; }
-  
   .delete-project-btn {
     position: absolute; top: 8px; left: 8px; width: 24px; height: 24px;
     border-radius: 50%; background: rgba(231, 76, 60, 0.8); color: white;
@@ -71,14 +101,12 @@
     opacity: 0.7; transition: opacity 0.2s;
   }
   .delete-project-btn:active { opacity: 1; background: #e74c3c; }
-
   .btn-add-project {
     grid-column: span 2; background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.3);
     border-radius: 18px; padding: 15px; text-align: center; cursor: pointer;
     transition: all 0.3s; font-size: 14px; font-weight: bold; color: #a29bfe;
   }
 
-  /* ===== صفحه داخلی برنامه ===== */
   #detailView { display: none; animation: slideUpFade 0.3s ease-out; }
   .header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 10px; }
   .btn-back {
@@ -89,17 +117,10 @@
   .btn-back:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
   .detail-title { font-size: 18px; font-weight: bold; flex: 1; text-align: center; margin-left: -60px; }
 
-  /* پیشرفت این بخش (داخل صفحه جزئیات) */
-  .section-progress-card {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 14px; padding: 12px 15px; margin-bottom: 18px;
-  }
+  .section-progress-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px 15px; margin-bottom: 18px; }
   .section-progress-card .title { font-size: 12px; margin-bottom: 8px; opacity: .8; font-weight: bold; }
   .section-bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; }
-  .section-bar-fill {
-    height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #27ae60);
-    border-radius: 10px; transition: width 0.6s ease;
-  }
+  .section-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #27ae60); border-radius: 10px; transition: width 0.6s ease; }
 
   .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
   .btn {
@@ -149,6 +170,7 @@
   .session-label { font-size: 10px; opacity: .55; display: block; margin-bottom: 2px; }
   .session-text { word-break: break-word; transition: all 0.3s ease; }
   .session-text.strike { text-decoration: line-through; opacity: .5; color: #a0a0a0; }
+  
   .session-actions { display: flex; gap: 3px; flex-shrink: 0; }
   .mini-btn {
     width: 24px; height: 24px; border-radius: 6px; background: transparent; border: 1px solid rgba(255,255,255,.2);
@@ -179,7 +201,7 @@
 </style>
 </head><body>
 
-<!-- نوار پیشرفت کلی (همیشه بالای صفحه چسبیده است) -->
+<!-- نوار پیشرفت کلی و ابزارها -->
 <div class="global-top-bar">
   <div class="global-top-bar-inner">
     <div class="label">🎯 کل:</div>
@@ -188,11 +210,26 @@
     </div>
     <div class="percent" id="globalProgressPercent">۰٪</div>
   </div>
+  <div class="top-tools">
+    <button class="btn-tool" onclick="setDailyAlarm()">⏰ یادآور روزانه</button>
+    <button class="btn-tool" onclick="requestNotificationPermission()">🔔 فعال‌سازی نوتیفیکیشن</button>
+  </div>
+</div>
+
+<!-- پیام شناور (Toast) -->
+<div id="toastNotification">
+  <div class="title">🤖 دستیار من</div>
+  <div id="toastMessage">...</div>
+</div>
+
+<!-- تایمر شناور -->
+<div id="floatingTimer">
+  <span>⏱️</span>
+  <div class="time" id="timerDisplay">25:00</div>
+  <button class="stop-btn" onclick="stopTimer()">✕</button>
 </div>
 
 <div id="appContainer">
-
-  <!-- صفحه اصلی (منو) -->
   <div id="homeView">
     <div class="hero">
       <h1>🚀 برنامه‌های من</h1>
@@ -201,15 +238,13 @@
     <div class="projects-grid" id="projectsGrid"></div>
   </div>
 
-  <!-- صفحه داخلی (برنامه‌ها) -->
   <div id="detailView">
     <div class="header-bar">
       <button class="btn-back" onclick="goHome()">← بازگشت</button>
       <div class="detail-title" id="detailTitle">ترید</div>
-      <div style="width: 60px;"></div> <!-- برای تراز ماندن عنوان -->
+      <div style="width: 60px;"></div>
     </div>
     
-    <!-- نوار پیشرفت اختصاصی این بخش -->
     <div class="section-progress-card">
       <div class="title">📈 پیشرفت این بخش</div>
       <div class="section-bar-bg"><div class="section-bar-fill" id="sectionProgressFill"></div></div>
@@ -222,7 +257,6 @@
     </div>
     <div id="planContainer"></div>
   </div>
-
 </div>
 
 <!-- مودال‌ها -->
@@ -283,6 +317,176 @@ let currentProjectIndex = -1;
 const toPersian = n => n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const uid = () => Math.random().toString(36).slice(2, 9);
 
+/* ================== سیستم پیام‌های هوشمند (دستیار) ================== */
+const toastEl = document.getElementById('toastNotification');
+const toastMsg = document.getElementById('toastMessage');
+let toastTimeout;
+
+function showToast(msg) {
+  toastMsg.textContent = msg;
+  toastEl.style.display = 'block';
+  toastEl.style.animation = 'none'; 
+  toastEl.offsetHeight; 
+  toastEl.style.animation = 'toastSlide 8s forwards ease-in-out';
+  
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toastEl.style.display = 'none'; }, 8000);
+}
+
+// ۲۰ پیام تشویقی متفاوت
+const cheerMessages = [
+  "آفرین! یه قدم دیگه به هدفت نزدیک شدی 🚀",
+  "عالیه! پشتکارت داره جواب میده 💪",
+  "دقیقاً همینطور ادامه بده! 🔥",
+  "تو داری عالی پیش میری، بهت افتخار می‌کنم 🌟",
+  "کارت درسته! یه تیک دیگه هم بزن 😉",
+  "هر روز بهتر از دیروز! ادامه بده ✨",
+  "این یعنی تعهد! آفرین به خودت 👏",
+  "تو از پسش برمیای، همینطوری قوی باش 🦾",
+  "یه قدم کوچیک، یه تغییر بزرگ! ممنون که ادامه میدی 🌱",
+  "داری عادت‌های خوب می‌سازی، خیلی خوبه 🧠",
+  "وقتت رو درست داری می‌گذرونی، عالیه ⏳",
+  "این موفقیت کوچیک، پایه موفقیت‌های بزرگه 🏗️",
+  "نبض پیشرفتت داره می‌زنه! ❤️",
+  "تو یه ماشین پیشرفتی، متوقف نشو 🏎️",
+  "عالی بود! خودت رو باور داشته باش 🌈",
+  "خیلی خوب داری مدیریت می‌کنی، تحسینت می‌کنم 🎯",
+  "همین پشتکار باعث میشه به قله برسی 🏔️",
+  "داری عالی عمل می‌کنی، خستگی ناپذیر باش ⚡",
+  "آفرین! با هر تیک، نسخه بهتری از خودت می‌سازی 🦋",
+  "وقتی اینکار رو کردی، لبخند زدم! 😄"
+];
+
+function cheerOnCheck() {
+  const msg = cheerMessages[Math.floor(Math.random() * cheerMessages.length)];
+  showToast(msg);
+}
+
+// سیستم یادآوری: فقط ۲ بار در هفته
+function checkWeeklyReminder() {
+  const lastReminderStr = localStorage.getItem('lastReminderDate');
+  const now = new Date();
+  
+  // اگر قبلا یادآوری نداشتیم، امروز رو ثبت کن
+  if (!lastReminderStr) {
+    localStorage.setItem('lastReminderDate', now.toISOString());
+    return;
+  }
+
+  const lastReminder = new Date(lastReminderStr);
+  const diffDays = Math.ceil((now - lastReminder) / (1000 * 60 * 60 * 24));
+
+  // اگر ۳ روز یا بیشتر از آخرین یادآوری گذشته بود (یعنی هفته‌ای ۲ بار)
+  if (diffDays >= 3) {
+    let pending = [];
+    allProjects.forEach(p => {
+      p.weeks.forEach(w => {
+        w.sessions.forEach(s => {
+          if (!s.done) pending.push(s.text);
+        });
+      });
+    });
+
+    if (pending.length > 0) {
+      const randomTask = pending[Math.floor(Math.random() * pending.length)];
+      const reminders = [
+        `یادت نره هنوز اینو انجام ندادی: «${randomTask}»`,
+        `هواسم بهت هستا! این یکی مونده: «${randomTask}»`,
+        `یه سر به برنامه‌هات بزن، «${randomTask}» منتظرته!`,
+        `نذار امروز بگذره بدون اینکه «${randomTask}» رو تیک بزنی 😉`,
+        `پیشرفتت عالیه، فقط «${randomTask}» مونده تا عالی‌تر بشه!`
+      ];
+      showToast(reminders[Math.floor(Math.random() * reminders.length)]);
+    }
+    
+    // تاریخ امروز رو ثبت کن تا ۳ روز دیگه یادآوری بشه
+    localStorage.setItem('lastReminderDate', now.toISOString());
+  }
+}
+
+// هر ۳۰ دقیقه یک بار چک کن (چون ۵ دقیقه خیلی کمه، ولی ۳۰ دقیقه هم فقط برای بررسی است)
+setInterval(checkWeeklyReminder, 1800000); 
+// موقع باز شدن اپ هم یه بار چک کن (با ۳ ثانیه تاخیر)
+setTimeout(checkWeeklyReminder, 3000);
+
+
+/* ================== سیستم تایمر و نوتیفیکیشن ================== */
+let timerInterval;
+let timeLeft = 25 * 60; 
+let isTimerRunning = false;
+
+function requestNotificationPermission() {
+  if (!("Notification" in window)) {
+    alert("مرورگر شما از نوتیفیکیشن پشتیبانی نمی‌کند.");
+    return;
+  }
+  Notification.requestPermission().then(permission => {
+    if (permission === "granted") {
+      alert("✅ نوتیفیکیشن فعال شد! از این به بعد یادآوری‌ها رو دریافت می‌کنی.");
+    } else {
+      alert("❌ برای دریافت یادآوری، باید اجازه نوتیفیکیشن رو بدی.");
+    }
+  });
+}
+
+function setDailyAlarm() {
+  const time = prompt("ساعت یادآوری روزانه را وارد کن (مثلاً 18:00):");
+  if (!time) return;
+  
+  const [hour, minute] = time.split(':').map(Number);
+  if (isNaN(hour) || isNaN(minute)) { alert("فرمت ساعت اشتباه است. مثال: 18:00"); return; }
+  
+  localStorage.setItem('dailyAlarmTime', time);
+  alert(`⏰ یادآور روزانه برای ساعت ${time} تنظیم شد.\n(به شرطی که اپ باز باشد)`);
+  
+  setInterval(() => {
+    const now = new Date();
+    if (now.getHours() === hour && now.getMinutes() === minute) {
+      showNotification('یادآوری برنامه!', 'وقت برنامه‌های منه! بیا تیک بزنیم.');
+    }
+  }, 60000);
+}
+
+function showNotification(title, body) {
+  if (Notification.permission === "granted") {
+    new Notification(title, { body: body, icon: "icon.png" });
+  } else {
+    showToast(`${title} - ${body}`);
+  }
+}
+
+function startTimer() {
+  if (isTimerRunning) return;
+  isTimerRunning = true;
+  document.getElementById('floatingTimer').classList.add('active');
+  
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    document.getElementById('timerDisplay').textContent = 
+      `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      document.getElementById('floatingTimer').classList.remove('active');
+      showNotification('⏰ زمان تمام شد!', 'وقت استراحت یا رفتن به جلسه بعدیه.');
+      timeLeft = 25 * 60; 
+      document.getElementById('timerDisplay').textContent = "25:00";
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  isTimerRunning = false;
+  timeLeft = 25 * 60;
+  document.getElementById('floatingTimer').classList.remove('active');
+  document.getElementById('timerDisplay').textContent = "25:00";
+}
+
+/* ================== بارگذاری داده‌ها ================== */
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -309,7 +513,6 @@ function showHome() {
   renderProjects();
 }
 
-// محاسبه پیشرفت کل
 function updateGlobalProgress() {
   let total = 0, done = 0;
   allProjects.forEach(p => {
@@ -325,7 +528,6 @@ function updateGlobalProgress() {
   document.getElementById('globalProgressPercent').textContent = `${toPersian(Math.round(pct))}٪`;
 }
 
-// محاسبه پیشرفت بخش فعلی
 function updateSectionProgress() {
   const p = allProjects[currentProjectIndex];
   if (!p || !p.weeks) return;
@@ -338,7 +540,6 @@ function updateSectionProgress() {
 function renderProjects() {
   const grid = document.getElementById('projectsGrid');
   let html = '';
-  
   allProjects.forEach((p, i) => {
     let total = 0, done = 0;
     if (p.weeks) {
@@ -347,7 +548,6 @@ function renderProjects() {
         done += w.sessions.filter(s => s.done).length;
       });
     }
-    
     html += `
       <div class="project-card" style="animation-delay: ${i * 0.1}s;" onclick="openProject(${i})">
         <button class="delete-project-btn" onclick="deleteProject(event, ${i})">✕</button>
@@ -357,7 +557,6 @@ function renderProjects() {
       </div>
     `;
   });
-  
   html += `<div class="btn-add-project" onclick="openProjectModal()">➕ ساخت برنامه جدید</div>`;
   grid.innerHTML = html;
 }
@@ -366,8 +565,7 @@ function deleteProject(e, i) {
   e.stopPropagation();
   if (!confirm(`برنامه «${allProjects[i].title}» با تمام هفته‌ها پاک شود؟`)) return;
   allProjects.splice(i, 1);
-  saveData();
-  showHome();
+  saveData(); showHome();
 }
 
 function openProject(index) {
@@ -421,6 +619,7 @@ function renderPlan() {
               <div class="session-text ${s.done ? 'strike' : ''}">${escapeHtml(s.text)}</div>
             </div>
             <div class="session-actions">
+              <button class="mini-btn" onclick="startTimer()" title="شروع تایمر ۲۵ دقیقه‌ای">⏱️</button>
               <button class="mini-btn" onclick="editSession(${wi},${si})" title="ویرایش">✏</button>
               <button class="mini-btn" onclick="deleteSession(${wi},${si})" title="حذف">✕</button>
             </div>
@@ -456,15 +655,19 @@ function saveProject() {
   if (!title) { alert('اسم برنامه رو وارد کن'); return; }
   const icon = document.getElementById('pIcon').value.trim() || '📁';
   allProjects.push({ id: uid(), title, icon, weeks: [] });
-  closeProjectModal();
-  saveData();
-  showHome();
+  closeProjectModal(); saveData(); showHome();
 }
 
 function toggleSession(wi, si) {
-  allProjects[currentProjectIndex].weeks[wi].sessions[si].done = !allProjects[currentProjectIndex].weeks[wi].sessions[si].done;
-  saveData(); 
-  renderPlan();
+  const session = allProjects[currentProjectIndex].weeks[wi].sessions[si];
+  session.done = !session.done;
+  
+  // اگر تیک زده شد، پیام تشویقی بده
+  if (session.done) {
+    cheerOnCheck();
+  }
+  
+  saveData(); renderPlan();
 }
 
 function deleteWeek(wi) {
