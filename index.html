@@ -25,7 +25,7 @@
   
   /* انیمیشن ورود پیام‌های یادآور */
   @keyframes toastSlide { 
-    0% { opacity: 0; transform: translateY(-50px) scale(0.9); } 
+    0% { opacity: 0; transform: translateY(-20px) scale(0.9); } 
     10% { opacity: 1; transform: translateY(0) scale(1); } 
     90% { opacity: 1; transform: translateY(0) scale(1); } 
     100% { opacity: 0; transform: translateY(-20px) scale(0.9); } 
@@ -57,10 +57,12 @@
 
   /* ===== پیام شناور (Toast) ===== */
   #toastNotification {
-    position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
+    position: fixed; top: 15px; right: 15px; left: 15px; /* چسبیده به دو طرف برای جلوگیری از کجی */
+    margin: 0 auto;
+    max-width: 400px;
     background: linear-gradient(135deg, #2c3e50, #1a252f); border: 2px solid var(--primary);
     padding: 15px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    z-index: 10000; width: 90%; max-width: 400px; text-align: center;
+    z-index: 10000; text-align: center;
     font-size: 13px; font-weight: bold; color: #fff; display: none;
     animation: toastSlide 8s forwards ease-in-out;
   }
