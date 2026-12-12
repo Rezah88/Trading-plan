@@ -335,7 +335,6 @@ function showToast(msg) {
   toastTimeout = setTimeout(() => { toastEl.style.display = 'none'; }, 8000);
 }
 
-// ۲۰ پیام تشویقی متفاوت
 const cheerMessages = [
   "آفرین! یه قدم دیگه به هدفت نزدیک شدی 🚀",
   "عالیه! پشتکارت داره جواب میده 💪",
@@ -364,12 +363,10 @@ function cheerOnCheck() {
   showToast(msg);
 }
 
-// سیستم یادآوری: فقط ۲ بار در هفته
 function checkWeeklyReminder() {
   const lastReminderStr = localStorage.getItem('lastReminderDate');
   const now = new Date();
   
-  // اگر قبلا یادآوری نداشتیم، امروز رو ثبت کن
   if (!lastReminderStr) {
     localStorage.setItem('lastReminderDate', now.toISOString());
     return;
@@ -378,7 +375,6 @@ function checkWeeklyReminder() {
   const lastReminder = new Date(lastReminderStr);
   const diffDays = Math.ceil((now - lastReminder) / (1000 * 60 * 60 * 24));
 
-  // اگر ۳ روز یا بیشتر از آخرین یادآوری گذشته بود (یعنی هفته‌ای ۲ بار)
   if (diffDays >= 3) {
     let pending = [];
     allProjects.forEach(p => {
@@ -400,19 +396,15 @@ function checkWeeklyReminder() {
       ];
       showToast(reminders[Math.floor(Math.random() * reminders.length)]);
     }
-    
-    // تاریخ امروز رو ثبت کن تا ۳ روز دیگه یادآوری بشه
     localStorage.setItem('lastReminderDate', now.toISOString());
   }
 }
 
-// هر ۳۰ دقیقه یک بار چک کن (چون ۵ دقیقه خیلی کمه، ولی ۳۰ دقیقه هم فقط برای بررسی است)
 setInterval(checkWeeklyReminder, 1800000); 
-// موقع باز شدن اپ هم یه بار چک کن (با ۳ ثانیه تاخیر)
 setTimeout(checkWeeklyReminder, 3000);
 
 
-/* ================== سیستم تایمر و نوتیفیکیشن ================== */
+/* ================== سیستم تایمر (دلخواه) و نوتیفیکیشن ================== */
 let timerInterval;
 let timeLeft = 25 * 60; 
 let isTimerRunning = false;
@@ -457,36 +449,55 @@ function showNotification(title, body) {
   }
 }
 
+// تابع جدید برای شروع تایمر با زمان دلخواه
 function startTimer() {
-  if (isTimerRunning) return;
+  if (isTimerRunning) {
+    if (!confirm('تایمر در حال اجراست. آیا می‌خواهی متوقف شده و تایمر جدید شروع شود؟')) return;
+    stopTimer();
+  }
+
+  // پرسیدن زمان از کاربر
+  const userInput = prompt("چند دقیقه تایمر تنظیم شود؟\n(اگر خالی بگذاری، پیش‌فرض ۲۵ دقیقه است)", "25");
+  
+  if (userInput === null) return; // اگر کاربر انصراف زد، کاری نکن
+  
+  let minutes = parseInt(userInput);
+  if (isNaN(minutes) || minutes <= 0) {
+    minutes = 25; // اگر عدد نامعتبر بود، ۲۵ بگذار
+  }
+
+  timeLeft = minutes * 60;
   isTimerRunning = true;
   document.getElementById('floatingTimer').classList.add('active');
+  updateTimerDisplay();
   
   timerInterval = setInterval(() => {
     timeLeft--;
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    document.getElementById('timerDisplay').textContent = 
-      `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    updateTimerDisplay();
       
     if (timeLeft <= 0) {
       clearInterval(timerInterval);
       isTimerRunning = false;
       document.getElementById('floatingTimer').classList.remove('active');
       showNotification('⏰ زمان تمام شد!', 'وقت استراحت یا رفتن به جلسه بعدیه.');
-      timeLeft = 25 * 60; 
-      document.getElementById('timerDisplay').textContent = "25:00";
     }
   }, 1000);
+}
+
+function updateTimerDisplay() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  document.getElementById('timerDisplay').textContent = 
+    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
 
 function stopTimer() {
   clearInterval(timerInterval);
   isTimerRunning = false;
-  timeLeft = 25 * 60;
   document.getElementById('floatingTimer').classList.remove('active');
   document.getElementById('timerDisplay').textContent = "25:00";
 }
+
 
 /* ================== بارگذاری داده‌ها ================== */
 function loadData() {
@@ -621,7 +632,7 @@ function renderPlan() {
               <div class="session-text ${s.done ? 'strike' : ''}">${escapeHtml(s.text)}</div>
             </div>
             <div class="session-actions">
-              <button class="mini-btn" onclick="startTimer()" title="شروع تایمر ۲۵ دقیقه‌ای">⏱️</button>
+              <button class="mini-btn" onclick="startTimer()" title="شروع تایمر">⏱️</button>
               <button class="mini-btn" onclick="editSession(${wi},${si})" title="ویرایش">✏</button>
               <button class="mini-btn" onclick="deleteSession(${wi},${si})" title="حذف">✕</button>
             </div>
@@ -664,7 +675,6 @@ function toggleSession(wi, si) {
   const session = allProjects[currentProjectIndex].weeks[wi].sessions[si];
   session.done = !session.done;
   
-  // اگر تیک زده شد، پیام تشویقی بده
   if (session.done) {
     cheerOnCheck();
   }
